@@ -50,7 +50,7 @@ async function refreshSession(){
  const {data:attempts}=await supabase.from('acoma_draw_attempts').select('id,attempt_number,outcome,won_prize_id').order('attempt_number');
  const mine=attempts||[];const left=Math.max(0,2-mine.length);$('remaining').textContent=left+' tentative(s) restante(s)';$('attempt-pill').textContent=left+' tentative(s) restante(s)';
  const won=mine.find(a=>a.outcome==='won');
- if(won){currentAttempt=won.id;const prize=availablePrizes.find(p=>p.id===won.won_prize_id);$('result').classList.add('show');$('result-title').textContent='Votre tirage est gagnant';$('result-desc').textContent=prize?.name||'Un lot ACOMA vous a été attribué. Référence enregistrée.';$('result-ref').textContent='Référence du tirage : '+won.id;$('claim').classList.add('show');}
+ if(won){currentAttempt=won.id;const prize=availablePrizes.find(p=>p.id===won.won_prize_id);$('result').classList.add('show');$('result-title').textContent='Félicitations Monsieur / Madame !';$('result-desc').textContent=prize?.name||'Un lot ACOMA vous a été attribué. Référence enregistrée.';$('result-ref').textContent='Référence du tirage : '+won.id;$('claim').classList.add('show');}
  else if(left===0){$('result').classList.add('show');$('result-title').textContent='Fin de participation';$('result-desc').textContent='Vos deux tentatives ont été utilisées. Merci de votre participation.'}
  await loadPrizes();
  if(left===0||won){$('prize-grid').querySelectorAll('button').forEach(b=>b.disabled=true)}
@@ -64,7 +64,7 @@ async function draw(selected,button){
  if(error){msg('game-message',friendlyError(error));button.disabled=false;return}
  const left=data.attempts_remaining;$('remaining').textContent=left+' tentative(s) restante(s)';$('attempt-pill').textContent=left+' tentative(s) restante(s)';
  $('result').classList.add('show');
- if(data.won){currentAttempt=data.attempt_id;$('result-title').textContent='Félicitations !';$('result-desc').textContent='Vous avez remporté : '+data.prize.name;$('result-ref').textContent='Référence de gain : '+data.attempt_id+'. Conservez cette référence.';$('claim').classList.add('show');}
+ if(data.won){currentAttempt=data.attempt_id;$('result-title').textContent='Félicitations Monsieur / Madame, vous venez de gagner !';$('result-desc').textContent='Vous avez remporté : '+data.prize.name;$('result-ref').textContent='Référence de gain : '+data.attempt_id+'. Conservez cette référence.';$('claim').classList.add('show');}
  else{$('result-title').textContent='Cette tentative n’est pas gagnante';$('result-desc').textContent=left?'Il vous reste une dernière tentative.':'Vos deux tentatives sont terminées.';$('result-ref').textContent='Référence de participation : '+data.attempt_id;}
  if(left===0||data.won){$('prize-grid').querySelectorAll('button').forEach(b=>b.disabled=true)}else button.disabled=false;
  msg('game-message','Résultat enregistré sur votre espace participant.');
