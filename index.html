@@ -60,7 +60,26 @@ async function refreshSession(){
  const {data:attempts}=await supabase.from('acoma_draw_attempts').select('id,attempt_number,outcome,won_prize_id').order('attempt_number');
  const mine=attempts||[];const left=Math.max(0,2-mine.length);$('remaining').textContent=left+' tentative(s) restante(s)';$('attempt-pill').textContent=left+' tentative(s) restante(s)';
  const won=mine.find(a=>a.outcome==='won');
- if(won){currentAttempt=won.id;const prize=availablePrizes.find(p=>p.id===won.won_prize_id);$('result').classList.add('show');$('result-title').textContent='Félicitations Monsieur / Madame !';$('result-desc').textContent='Votre cadeau mystère vient d’être dévoilé.';$('result-ref').textContent='Référence du tirage : '+won.id;if(prize)showRevealedPrize(prize);$('claim').classList.add('show');}
+  if(won){
+    currentAttempt=won.id;
+    let prize=availablePrizes.find(p=>p.id===won.won_prize_id);
+    if(!prize && won.won_prize_id){
+      const {data:storedPrize}=await supabase.from('acoma_prizes').select('id,name,category,description,image_url').eq('id',won.won_prize_id).maybeSingle();
+      prize=storedPrize||null;
+    }
+    $('result').classList.add('show');
+    $('result-title').textContent='Félicitations Monsieur / Madame !';
+    $('result-desc').textContent='Votre cadeau mystère vient d’être dévoilé.';
+    $('result-ref').textContent='Référence du tirage : '+won.id;
+    if(prize){showRevealedPrize(prize);}else{
+      const box=$('reveal-visual');box.hidden=false;
+      $('result-prize-label').textContent='Votre cadeau a été attribué. Contactez ACOMA avec la référence du tirage.';
+      $('result-image').style.display='none';
+      $('result-image-fallback').textContent='Le détail du cadeau est temporairement indisponible. Référence : '+won.id;
+      $('result-image-fallback').hidden=false;
+    }
+    $('claim').classList.add('show');
+  }
  else if(left===0){$('result').classList.add('show');$('result-title').textContent='Fin de participation';$('result-desc').textContent='Vos deux tentatives ont été utilisées. Merci de votre participation.'}
  if(left===0||won){$('prize-grid').querySelectorAll('button').forEach(b=>b.disabled=true);$('start-draw').disabled=true;}
 }
