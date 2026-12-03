@@ -78,7 +78,7 @@ $('claim-form').addEventListener('submit',async e=>{e.preventDefault();if(!curre
  const up=await supabase.storage.from('acoma-claims').upload(path,file,{upsert:true,contentType:file.type});
  if(up.error){msg('claim-status','Échec du transfert de la capture. Réessayez.');$('claim-submit').disabled=false;return}
  const f=new FormData(e.target);const {data,error}=await supabase.rpc('acoma_submit_claim',{p_attempt_id:currentAttempt,p_full_name:f.get('full_name'),p_phone:f.get('phone'),p_country:f.get('country'),p_city:f.get('city'),p_delivery_address:f.get('delivery_address'),p_screenshot_path:path,p_age:Number(f.get('age')),p_email:f.get('email')});
- $('claim-submit').disabled=false;msg('claim-status',error?friendlyError(error):'Votre dossier et votre capture sont enregistrés dans l’espace ACOMA. L’organisateur doit vérifier le gain et vous contacter.');
+ if(error){$('claim-submit').disabled=false;msg('claim-status',friendlyError(error));return;}const notice=await supabase.functions.invoke('acoma-notify-claim',{body:{claim_id:data}});$('claim-submit').disabled=false;msg('claim-status',notice.error?'Votre dossier est enregistré dans ACOMA, mais la notification e-mail n’a pas abouti. Contactez l’organisateur.':(notice.data?.email_sent?'Votre dossier est enregistré et la notification a été envoyée à ACOMA.':'Votre dossier est enregistré. La notification e-mail attend la configuration du service d’envoi.'));
 });
 supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(refreshSession,0)});
 await refreshSession();
