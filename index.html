@@ -45,7 +45,7 @@ async function loadPrizes(){
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function refreshSession(){
  const {data:{session}}=await supabase.auth.getSession();
- if(!session){$('auth-panel').hidden=false;$('play-panel').hidden=true;return}
+ if(!session){$('auth-panel').hidden=false;$('play-panel').hidden=true;await loadPrizes();return}
  $('auth-panel').hidden=true;$('play-panel').hidden=false;msg('auth-state','Connecté : '+(session.user.email||'participant'));await loadPrizes();
  const {data:attempts}=await supabase.from('acoma_draw_attempts').select('id,attempt_number,outcome,won_prize_id').order('attempt_number');
  const mine=attempts||[];const left=Math.max(0,2-mine.length);$('remaining').textContent=left+' tentative(s) restante(s)';$('attempt-pill').textContent=left+' tentative(s) restante(s)';
