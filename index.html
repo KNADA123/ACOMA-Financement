@@ -16,7 +16,24 @@
 .whatsapp-float svg{width:34px;height:34px;fill:#fff}
 .whatsapp-float:focus-visible{outline:3px solid var(--navy);outline-offset:4px}
 @media(max-width:600px){.whatsapp-float{width:58px;height:58px;right:14px;bottom:16px}}
-</style></head><body>
+</style><style id="site-motion-enhancement">
+/* Animations légères de l'interface */
+@keyframes acomaRise{from{opacity:.5;translate:0 13px}to{opacity:1;translate:0 0}}
+@keyframes acomaFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes acomaGlow{0%,100%{filter:drop-shadow(0 0 0 #b28a4b00)}50%{filter:drop-shadow(0 8px 15px #b28a4b35)}}
+.hero h1,.hero .lead,.gift-card,.section-head{animation:acomaRise .7s both}
+.gift-card:nth-child(2){animation-delay:.08s}.gift-card:nth-child(3){animation-delay:.16s}.gift-card:nth-child(4){animation-delay:.24s}
+.gift-box{animation:acomaFloat 4.5s ease-in-out infinite}
+.gift-card{transition:transform .28s ease,box-shadow .28s ease}
+.gift-card:active{transform:scale(.985)}
+.gift-card img{transition:transform .65s ease}
+.gift-card:hover img{transform:scale(1.04)}
+.mystery-card.selected .gift-box{animation:acomaGlow 1.5s ease-in-out infinite}
+button{transition:transform .2s ease,filter .2s ease}
+button:active{transform:scale(.98);filter:brightness(.94)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head><body>
 <header class="wrap"><div class="logo">ACOMA <span>FINANCEMENT</span></div><nav><a href="#initiative">L'initiative</a><a href="#cadeaux">Les cadeaux</a><a href="#jeu">Jeu des abonnés</a><a href="#contact">Contact</a><a href="/reglement.html">Règlement</a></nav></header>
 <main>
 <div class="hero"><div class="wrap"><div class="eyebrow">Initiative privée · Jeu promotionnel des abonnés</div><h1>Une attention rare. <em>Une possibilité exceptionnelle.</em></h1><p>Découvrez les cadeaux proposés par ACOMA et participez au jeu réservé aux abonnés. Chaque participant dispose de deux tentatives au maximum, selon le règlement officiel de la campagne.</p><a class="btn" href="#jeu">Participer au jeu</a><a class="btn light" href="#cadeaux">Voir les cadeaux</a></div></div>
