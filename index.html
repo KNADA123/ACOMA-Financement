@@ -133,4 +133,9 @@ $('claim-email').addEventListener('click',()=>{
 
 supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(refreshSession,0)});
 await refreshSession();
-</script></body></html>
+</script>
+<script>
+// Actualisation par geste « tirer vers le bas » sur mobile, lorsque la page est tout en haut.
+(()=>{let startY=null;let refreshing=false;document.addEventListener("touchstart",e=>{if(e.touches.length===1&&window.scrollY<=0){startY=e.touches[0].clientY;}else{startY=null;}},{passive:true});document.addEventListener("touchend",e=>{if(startY===null||refreshing)return;const delta=e.changedTouches[0].clientY-startY;startY=null;if(delta>=100&&window.scrollY<=0){refreshing=true;window.location.reload();}},{passive:true});})();
+</script>
+</body></html>
