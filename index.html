@@ -143,7 +143,7 @@ function renderPrizeSkeleton(){
 function renderPrizeError(){
  const grid=$('prize-grid');grid.setAttribute('aria-busy','false');
  grid.innerHTML='<div class="notice prize-load-error" role="alert" style="grid-column:1/-1">Connexion instable : les lots n’ont pas pu être chargés. Vérifiez votre réseau puis réessayez.<br><button type="button" id="retry-prizes">Réessayer</button></div>';
- $('retry-prizes').addEventListener('click',async()=>{const b=$('retry-prizes');b.disabled=true;b.textContent='Chargement…';await loadPrizes()},{once:true});
+ $('retry-prizes').addEventListener('click',async()=>{const b=$('retry-prizes');b.disabled=true;b.textContent='Chargement…';try{await refreshSession()}catch(error){renderPrizeError()}},{once:true});
 }
 async function loadPrizes(){
  const grid=$('prize-grid');
@@ -240,7 +240,7 @@ try{
  msg('game-message','Connexion indisponible. Vérifiez votre réseau puis rechargez les données.');
  const retry=document.createElement('button');retry.type='button';retry.textContent='Réessayer';retry.addEventListener('click',async()=>{
   retry.disabled=true;retry.textContent='Chargement…';
-  try{await refreshSession();document.documentElement.dataset.dataReady='true';document.dispatchEvent(new Event('site:data-ready'))}
+  try{await refreshSession();$('game-message').textContent='';document.documentElement.dataset.dataReady='true';document.dispatchEvent(new Event('site:data-ready'))}
   catch(e){retry.disabled=false;retry.textContent='Réessayer';}
  });
  $('game-message').append(' ',retry);
@@ -266,10 +266,6 @@ try{
     if(!heroPriorityUsed){if(!img.hasAttribute('fetchpriority'))img.fetchPriority='high';heroPriorityUsed=true}
    }else{img.loading='lazy'}
    if(!img.hasAttribute('decoding'))img.decoding='async';
-   if(!img.hasAttribute('width')&&!img.hasAttribute('height')){
-    const w=img.getAttribute('width'),h=img.getAttribute('height');
-    if(w&&h)img.style.aspectRatio=w+'/'+h;
-   }
   }
  };
  const decodeCriticalImages=async()=>{
