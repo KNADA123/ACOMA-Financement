@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: acoma-financement
+    runtime: static
+    branch: main
+    buildCommand: ""
+    staticPublishPath: .
+    autoDeployTrigger: commit
+    headers:
+      - path: /
+        name: Cache-Control
+        value: "no-cache, no-store, must-revalidate"
+      - path: /index.html
+        name: Cache-Control
+        value: "no-cache, no-store, must-revalidate"
+      - path: /*.html
+        name: Cache-Control
+        value: "no-cache, no-store, must-revalidate"
+      - path: /**/*.html
+        name: Cache-Control
+        value: "no-cache, no-store, must-revalidate"
