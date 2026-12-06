@@ -132,6 +132,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://olyzeaisfauntmwsacbp.supabase.co';
 const SUPABASE_KEY='sb_publishable_6Mz_wIUKjHEfdCbUkYkBSA_FeJcnEUh';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+function withNetworkTimeout(request,ms=10000){return Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error('NETWORK_TIMEOUT')),ms))])}
 const $=id=>document.getElementById(id);let currentAttempt=null;let availablePrizes=[];let selectedPrizeId=null;
 $('year').textContent=new Date().getFullYear();
 function msg(el,text){$(el).textContent=text}
@@ -149,7 +150,7 @@ async function loadPrizes(){
  const grid=$('prize-grid');
  renderPrizeSkeleton();
  try{
- const {data,error}=await supabase.from('acoma_prizes').select('id,name,category,description,image_url,stock_quantity').eq('active',true).gt('stock_quantity',0).order('created_at');
+ const {data,error}=await withNetworkTimeout(supabase.from('acoma_prizes').select('id,name,category,description,image_url,stock_quantity').eq('active',true).gt('stock_quantity',0).order('created_at'));
  if(error){renderPrizeError();msg('game-message','Impossible de charger les lots pour le moment.');return false}
  availablePrizes=data||[];grid.setAttribute('aria-busy','false');
  if(!availablePrizes.length){grid.innerHTML='<div class="notice" style="grid-column:1/-1">Aucun paquet n’est disponible actuellement. Le tirage reprendra dès que des lots seront actifs et en stock.</div>';msg('game-message','Aucun lot actif disponible pour le moment.');return true}
@@ -160,13 +161,13 @@ async function loadPrizes(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function refreshSession(){
- const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ const {data:{session},error:sessionError}=await withNetworkTimeout(supabase.auth.getSession());
  if(sessionError)throw sessionError;
  $('auth-panel').hidden=true;$('play-panel').hidden=false;
  const prizesReady=await loadPrizes();
  if(!prizesReady)return;
  if(!session){msg('game-message','Choisissez un paquet. Votre session de participation sera créée au lancement du tirage.');$('remaining').textContent='2 tentatives maximum';return}
- const {data:attempts,error:attemptsError}=await supabase.from('acoma_draw_attempts').select('id,attempt_number,outcome,won_prize_id').order('attempt_number');
+ const {data:attempts,error:attemptsError}=await withNetworkTimeout(supabase.from('acoma_draw_attempts').select('id,attempt_number,outcome,won_prize_id').order('attempt_number'));
  if(attemptsError)throw attemptsError;
  const mine=attempts||[];const left=Math.max(0,2-mine.length);$('remaining').textContent=left+' tentative(s) restante(s)';$('attempt-pill').textContent=left+' tentative(s) restante(s)';
  const won=mine.find(a=>a.outcome==='won');
@@ -174,7 +175,7 @@ async function refreshSession(){
     currentAttempt=won.id;
     let prize=availablePrizes.find(p=>p.id===won.won_prize_id);
     if(!prize && won.won_prize_id){
-      const {data:storedPrize}=await supabase.from('acoma_prizes').select('id,name,category,description,image_url').eq('id',won.won_prize_id).maybeSingle();
+      const {data:storedPrize}=await withNetworkTimeout(supabase.from('acoma_prizes').select('id,name,category,description,image_url').eq('id',won.won_prize_id).maybeSingle());
       prize=storedPrize||null;
     }
     $('result').classList.add('show');
@@ -232,21 +233,24 @@ $('claim-email').addEventListener('click',()=>{
 });
 
 supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(refreshSession,0)});
-try{
- await refreshSession();
- document.documentElement.dataset.dataReady='true';
- document.dispatchEvent(new Event('site:data-ready'));
-}catch(error){
- msg('game-message','Connexion indisponible. Vérifiez votre réseau puis rechargez les données.');
- const retry=document.createElement('button');retry.type='button';retry.textContent='Réessayer';retry.addEventListener('click',async()=>{
-  retry.disabled=true;retry.textContent='Chargement…';
-  try{await refreshSession();$('game-message').textContent='';document.documentElement.dataset.dataReady='true';document.dispatchEvent(new Event('site:data-ready'))}
-  catch(e){retry.disabled=false;retry.textContent='Réessayer';}
- });
- $('game-message').append(' ',retry);
- document.documentElement.dataset.dataReady='true';
- document.dispatchEvent(new Event('site:data-ready'));
-}
+const initializeParticipantState=async()=>{
+ try{
+  await refreshSession();
+  document.documentElement.dataset.dataReady='true';
+  document.dispatchEvent(new Event('site:data-ready'));
+ }catch(error){
+  msg('game-message','Connexion indisponible. Vérifiez votre réseau puis rechargez les données.');
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Réessayer';retry.addEventListener('click',async()=>{
+   retry.disabled=true;retry.textContent='Chargement…';
+   try{await refreshSession();$('game-message').textContent='';document.documentElement.dataset.dataReady='true';document.dispatchEvent(new Event('site:data-ready'))}
+   catch(e){retry.disabled=false;retry.textContent='Réessayer';}
+  });
+  $('game-message').append(' ',retry);
+  document.documentElement.dataset.dataReady='true';
+  document.dispatchEvent(new Event('site:data-ready'));
+ }
+};
+void initializeParticipantState();
 </script>
 
 <script>
