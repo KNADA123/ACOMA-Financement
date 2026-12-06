@@ -3,7 +3,7 @@ services:
     name: acoma-financement
     runtime: static
     branch: main
-    buildCommand: echo "Static site ready"
+    buildCommand: ""
     staticPublishPath: .
     autoDeployTrigger: commit
     headers:
